@@ -1,0 +1,16 @@
+datasets/
+outputs/
+*.pt
+*.pth
+*.ckpt
+__pycache__/
+.venv/
+.pytest_cache/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.env
+*.zip
+*.rar
+PH2Dataset/
+PH2_dataset.xlsx

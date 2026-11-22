@@ -1,0 +1,86 @@
+"""Central settings for DermaReport. Change values here, not inside other files.
+
+Rule of the project: every threshold / cost / reference level is chosen on the
+ISIC validation set ONLY. The external test set (BCN20000 or PH2) is used once.
+"""
+import os
+from pathlib import Path
+
+# ---------------------------------------------------------------- paths
+ROOT = Path(__file__).resolve().parent
+# Override with environment variables, e.g. on Kaggle:
+#   DERMA_DATA=/kaggle/working/datasets   DERMA_OUT=/kaggle/working/outputs
+DATA_DIR = Path(os.environ.get("DERMA_DATA", ROOT / "datasets"))
+OUT_DIR = Path(os.environ.get("DERMA_OUT", ROOT / "outputs"))
+
+ISIC_DIR = DATA_DIR / "isic2017"
+BCN_DIR = DATA_DIR / "bcn20000"
+PH2_DIR = DATA_DIR / "ph2"
+
+# ---------------------------------------------------------------- ISIC 2017 layout
+# Folder / file names as they appear after unzipping the official files.
+ISIC2017 = {
+    "train": dict(
+        images="ISIC-2017_Training_Data",
+        masks="ISIC-2017_Training_Part1_GroundTruth",
+        labels="ISIC-2017_Training_Part3_GroundTruth.csv",
+    ),
+    "val": dict(
+        images="ISIC-2017_Validation_Data",
+        masks="ISIC-2017_Validation_Part1_GroundTruth",
+        labels="ISIC-2017_Validation_Part3_GroundTruth.csv",
+    ),
+    "test": dict(
+        images="ISIC-2017_Test_v2_Data",
+        masks="ISIC-2017_Test_v2_Part1_GroundTruth",
+        labels="ISIC-2017_Test_v2_Part3_GroundTruth.csv",
+    ),
+}
+# Old host (isic-challenge-data) now returns an HTML "Moved" page, not the zip.
+# urllib does not follow <meta refresh>, so a 398-byte .zip is a redirect page.
+_S3 = "https://isic-archive.s3.amazonaws.com/challenges/2017/"
+ISIC2017_URLS = {
+    "train": [_S3 + "ISIC-2017_Training_Data.zip",
+              _S3 + "ISIC-2017_Training_Part1_GroundTruth.zip",
+              _S3 + "ISIC-2017_Training_Part3_GroundTruth.csv"],
+    "val":   [_S3 + "ISIC-2017_Validation_Data.zip",
+              _S3 + "ISIC-2017_Validation_Part1_GroundTruth.zip",
+              _S3 + "ISIC-2017_Validation_Part3_GroundTruth.csv"],
+    "test":  [_S3 + "ISIC-2017_Test_v2_Data.zip",
+              _S3 + "ISIC-2017_Test_v2_Part1_GroundTruth.zip",
+              _S3 + "ISIC-2017_Test_v2_Part3_GroundTruth.csv"],
+}
+
+# ---------------------------------------------------------------- labels
+# One question for every dataset: is it melanoma?  1 = melanoma, 0 = anything else.
+MELANOMA = 1
+NOT_MELANOMA = 0
+
+# ---------------------------------------------------------------- which external set
+# Frozen 2026-11-15: PH2 form was down; proposal allows BCN20000 or PH2.
+# Do not change after looking at BCN results.
+EXTERNAL = "bcn"
+BCN_COLLECTION_ID = 249      # ISIC Archive collection "BCN20000"
+BCN_MAX_IMAGES = 2000        # stratified subset (seed below), not the full 18,946
+BCN_METADATA_URL = f"https://api.isic-archive.com/collections/{BCN_COLLECTION_ID}/metadata/"
+BCN_IMAGE_URL = "https://isic-archive.s3.us-east-1.amazonaws.com/images/{isic_id}.jpg"
+
+# ---------------------------------------------------------------- images
+IMG_SIZE = 224               # side of the square the networks see
+IMG_EXTS = (".jpg", ".jpeg", ".png", ".bmp")
+
+# ---------------------------------------------------------------- reproducibility
+SEED = 42
+N_SEEDS = 5                  # ResNet18 ensemble size
+ENSEMBLE_SEEDS = [SEED + i for i in range(N_SEEDS)]
+
+# ---------------------------------------------------------------- training (filled in later)
+BATCH_SIZE = 32
+EPOCHS = 15
+LR = 1e-4
+MC_DROPOUT_PASSES = 20
+
+# ---------------------------------------------------------------- analysis plan (fix BEFORE testing)
+REFERRAL_RATES = [0.10, 0.20, 0.30]   # k% for the equal-workload comparison
+F_REF_PERCENTILE = 90                 # "normal" free energy = 90th pct on ISIC val
+BOOTSTRAP_RESAMPLES = 1000

@@ -1,0 +1,18 @@
+# Core
+numpy
+pandas
+scipy
+scikit-learn
+pillow
+opencv-python-headless
+matplotlib
+tqdm
+openpyxl        # reads the PH2 spreadsheet
+pytest
+# Deep learning (on Kaggle, PyTorch is already installed - skip these two there)
+torch
+torchvision
+# Web app
+gradio
+# After everything installs and works, run `pip freeze > requirements-lock.txt`
+# so your teammate gets exactly the same versions.
