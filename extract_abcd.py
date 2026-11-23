@@ -45,23 +45,29 @@ def extract_split(split: str) -> pd.DataFrame:
 
 def sanity_plots(table: pd.DataFrame, out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    val = table[table["split"] == "val"] if "val" in set(table["split"]) else table
-    fig, axes = plt.subplots(1, 2, figsize=(9, 3.5))
-    for ax, col, title in (
-        (axes[0], "border", "Border irregularity (val)"),
-        (axes[1], "colours", "Colour count (val)"),
-    ):
-        for lab, name in ((1, "melanoma"), (0, "not melanoma")):
-            part = val.loc[val["label"] == lab, col].dropna()
-            ax.hist(part, bins=15, alpha=0.5, label=name)
-        ax.set_xlabel(col)
-        ax.set_title(title)
-        ax.legend()
-    fig.tight_layout()
-    path = out_dir / "abcd_sanity_val.png"
-    fig.savefig(path, dpi=120)
-    plt.close(fig)
-    print("wrote", path)
+    if "split" in table.columns and table["split"].notna().any():
+        split_names = [str(s) for s in table["split"].dropna().unique()]
+    else:
+        split_names = ["all"]
+
+    for split_name in split_names:
+        plotted = table if split_name == "all" else table[table["split"].astype(str) == split_name]
+        fig, axes = plt.subplots(1, 2, figsize=(9, 3.5))
+        for ax, col, title in (
+            (axes[0], "border", f"Border irregularity ({split_name})"),
+            (axes[1], "colours", f"Colour count ({split_name})"),
+        ):
+            for lab, name in ((1, "melanoma"), (0, "not melanoma")):
+                part = plotted.loc[plotted["label"] == lab, col].dropna()
+                ax.hist(part, bins=15, alpha=0.5, label=f"{name} ({split_name})")
+            ax.set_xlabel(col)
+            ax.set_title(title)
+            ax.legend()
+        fig.tight_layout()
+        path = out_dir / f"abcd_sanity_{split_name}.png"
+        fig.savefig(path, dpi=120)
+        plt.close(fig)
+        print("wrote", path)
 
 
 def main(splits):
@@ -78,3 +84,5 @@ def main(splits):
 if __name__ == "__main__":
     splits = sys.argv[1:] or ["train", "val", "test"]
     main(splits)
+    # df = pd.read_csv('outputs/features_isic_expert.csv')
+    # sanity_plots(df, config.OUT_DIR / "figures")
