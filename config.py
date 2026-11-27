@@ -74,11 +74,18 @@ SEED = 42
 N_SEEDS = 5                  # ResNet18 ensemble size
 ENSEMBLE_SEEDS = [SEED + i for i in range(N_SEEDS)]
 
-# ---------------------------------------------------------------- training (filled in later)
+# ---------------------------------------------------------------- training
 BATCH_SIZE = 32
 EPOCHS = 15
 LR = 1e-4
 MC_DROPOUT_PASSES = 20
+
+# U-Net. Four pooling steps, so IMG_SIZE must be divisible by 16.
+# base=32 is the model to report. If the GPU quota runs out, rerun with base=16.
+UNET_BASE = 32
+UNET_THRESHOLD = 0.5          # P(lesion) at or above this becomes a mask pixel
+# Trivial baseline: darkest this fraction of non-padding pixels = "lesion".
+BASELINE_DARK_PERCENTILE = 25
 
 # ---------------------------------------------------------------- analysis plan (fix BEFORE testing)
 REFERRAL_RATES = [0.10, 0.20, 0.30]   # k% for the equal-workload comparison
