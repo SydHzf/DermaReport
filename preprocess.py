@@ -76,6 +76,22 @@ def resize_pair(rgb: np.ndarray, mask: np.ndarray | None, size: int = config.IMG
     return rgb_r, (np.asarray(mk) > 127).astype(np.uint8)
 
 
+def mask_to_original(mask_net: np.ndarray, orig_h: int, orig_w: int) -> np.ndarray:
+    """Undo pad-then-resize so a network mask matches the original photo.
+
+    The network sees a square of IMG_SIZE. This resizes that mask back to the
+    padded square, then crops the border that `pad_to_square` added.
+    Nearest-neighbour keeps the mask binary.
+    """
+    side = max(orig_h, orig_w)
+    top = (side - orig_h) // 2
+    left = (side - orig_w) // 2
+    mk = Image.fromarray((mask_net > 0).astype(np.uint8) * 255)
+    mk = mk.resize((side, side), Image.NEAREST)
+    big = (np.asarray(mk) > 127).astype(np.uint8)
+    return big[top:top + orig_h, left:left + orig_w]
+
+
 def for_network(rgb: np.ndarray, mask: np.ndarray | None = None,
                 size: int = config.IMG_SIZE, color_constancy: bool = True):
     """Full path a CNN should see: colour-normalise → pad → 224×224."""
