@@ -79,6 +79,7 @@ BATCH_SIZE = 32
 EPOCHS = 15
 LR = 1e-4
 MC_DROPOUT_PASSES = 20
+MC_DROPOUT_P = 0.3            # dropout before the melanoma logit, left on at test time
 
 # U-Net. Four pooling steps, so IMG_SIZE must be divisible by 16.
 # base=32 is the model to report. If the GPU quota runs out, rerun with base=16.
