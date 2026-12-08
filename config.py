@@ -88,7 +88,26 @@ UNET_THRESHOLD = 0.5          # P(lesion) at or above this becomes a mask pixel
 # Trivial baseline: darkest this fraction of non-padding pixels = "lesion".
 BASELINE_DARK_PERCENTILE = 25
 
+# Naive Bayes on ABCD (Opinion 2). Cut points are quantiles of the ISIC train split.
+# Colours 4, 5, and 6 share one bin: train has only 11 lesions with 5 or 6 colours.
+BN_CONTINUOUS_BINS = 3
+BN_COLOUR_CAP = 4
+BN_LAPLACE = 1.0
+
 # ---------------------------------------------------------------- analysis plan (fix BEFORE testing)
 REFERRAL_RATES = [0.10, 0.20, 0.30]   # k% for the equal-workload comparison
 F_REF_PERCENTILE = 90                 # "normal" free energy = 90th pct on ISIC val
 BOOTSTRAP_RESAMPLES = 1000
+
+# Action costs, in units of one routine review of a benign lesion.
+# Missed melanoma = 100. Melanoma left on the routine queue adds a delay of 10.
+# An urgent slot costs 3 either way, because the lesion is seen.
+# These are the initial asymmetric schedule. λ is not part of this schedule:
+# validation will choose λ once p_img exists, so referral can be compared at the
+# rates above. Do not revise any of this after looking at ISIC test or BCN.
+COST_REPORT_BENIGN = 0.1
+COST_REPORT_MELANOMA = 100.0
+COST_REVIEW_BENIGN = 1.0
+COST_REVIEW_MELANOMA = 11.0
+COST_URGENT = 3.0
+LAMBDA_G = None
