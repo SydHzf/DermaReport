@@ -4,10 +4,10 @@
     python train_resnet.py --seeds 42       # one seed
     python train_resnet.py --predict-only   # temperature + predictions from saved weights
 
-A seed checkpoint stores its best epoch. Running the script again continues
-that seed at the next epoch, and skips a seed that already reached the last
-epoch. Temperature is then fit on the validation split and
-outputs/predictions_isic.npz is rewritten.
+A seed checkpoint stores the best weights and the last finished epoch.
+Running the script again continues at the next epoch, and skips a seed
+that already reached the last epoch. Temperature is then fit on the
+validation split and outputs/predictions_isic.npz is rewritten.
 
 Val AUC and ECE are printed. Test scores are saved and not printed.
 """
@@ -121,26 +121,50 @@ def _read_checkpoint(path: Path, device):
         return torch.load(path, map_location=device)
 
 
+def _save_seed(path, state, seed, best_epoch, best_auc, last_epoch, dropout, pretrained, img_size):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    torch.save(
+        {
+            "model": state,
+            "seed": seed,
+            "epoch": best_epoch,
+            "last_epoch": last_epoch,
+            "val_auc": best_auc,
+            "dropout": dropout,
+            "pretrained": pretrained,
+            "img_size": img_size,
+        },
+        path,
+    )
+
+
 def train_seed(seed: int, train_df, val_df, args, device, pos_weight) -> Path:
     path = seed_path(seed)
     start_epoch = 1
     best_auc = -1.0
     best_epoch = 0
+    best_state = None
+    dropout = config.MC_DROPOUT_P
+    pretrained = not args.scratch
     if path.exists() and not args.retrain:
         blob = _read_checkpoint(path, device)
         best_epoch = int(blob["epoch"])
         best_auc = float(blob["val_auc"])
-        if best_epoch >= args.epochs:
-            print(f"seed {seed} already finished epoch {best_epoch}")
+        last_epoch = int(blob.get("last_epoch", blob["epoch"]))
+        dropout = float(blob["dropout"])
+        pretrained = bool(blob.get("pretrained", True))
+        if last_epoch >= args.epochs:
+            print(f"seed {seed} already finished epoch {last_epoch}  best val AUC {best_auc:.4f}")
             return path
-        model = classifier.build_resnet(dropout=float(blob["dropout"]), pretrained=False)
+        model = classifier.build_resnet(dropout=dropout, pretrained=False)
         model.load_state_dict(blob["model"])
         model.to(device)
-        start_epoch = best_epoch + 1
-        print(f"seed {seed} continuing at epoch {start_epoch}  kept val AUC {best_auc:.4f}")
+        best_state = blob["model"]
+        start_epoch = last_epoch + 1
+        print(f"seed {seed} continuing at epoch {start_epoch}  best epoch {best_epoch}  val AUC {best_auc:.4f}")
     else:
         seed_everything(seed)
-        model = classifier.build_resnet(dropout=config.MC_DROPOUT_P, pretrained=not args.scratch)
+        model = classifier.build_resnet(dropout=dropout, pretrained=pretrained)
         model.to(device)
     opt = torch.optim.Adam(model.parameters(), lr=args.lr)
     train_loader = make_loader(train_df, True, args.batch_size, args.workers, args.size)
@@ -153,20 +177,9 @@ def train_seed(seed: int, train_df, val_df, args, device, pos_weight) -> Path:
         if auc > best_auc:
             best_auc = auc
             best_epoch = epoch
-            path.parent.mkdir(parents=True, exist_ok=True)
-            torch.save(
-                {
-                    "model": model.state_dict(),
-                    "seed": seed,
-                    "epoch": epoch,
-                    "val_auc": auc,
-                    "dropout": config.MC_DROPOUT_P,
-                    "pretrained": not args.scratch,
-                    "img_size": args.size,
-                },
-                path,
-            )
-            print(f"  saved {path}  (val AUC {auc:.4f})")
+            best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+            print(f"  new best {path}  (val AUC {auc:.4f})")
+        _save_seed(path, best_state, seed, best_epoch, best_auc, epoch, dropout, pretrained, args.size)
     print(f"seed {seed} best epoch {best_epoch}  val AUC {best_auc:.4f}")
     return path
 
