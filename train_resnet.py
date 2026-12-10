@@ -239,7 +239,9 @@ def predict_split(models, df, args, device) -> dict:
     per_seed = []
     per_std = []
     labels = ids = None
-    for model in models:
+    print(f"predict {len(df)} images  {len(models)} models  {config.MC_DROPOUT_PASSES} dropout passes", flush=True)
+    for i, model in enumerate(models, start=1):
+        print(f"  model {i}/{len(models)}", flush=True)
         mean_logit, std, labels, ids = mc_logits(model, loader, device, config.MC_DROPOUT_PASSES)
         per_seed.append(mean_logit)
         per_std.append(std)
