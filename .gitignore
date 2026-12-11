@@ -1,4 +1,5 @@
 datasets/
+outputs/masks_unet/
 *.pt
 *.pth
 *.ckpt
