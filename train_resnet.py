@@ -10,6 +10,8 @@ that already reached the last epoch. Temperature is then fit on the
 validation split and outputs/predictions_isic.npz is rewritten.
 
 Val AUC and ECE are printed. Test scores are saved and not printed.
+Each Monte Carlo pass is written under outputs/predict_cache/, so a
+restart continues at the next pass instead of repeating finished models.
 """
 from __future__ import annotations
 
@@ -195,17 +197,60 @@ def load_seed(path: Path, device) -> torch.nn.Module:
     return model
 
 
+def _pass_cache(split: str, seed: int) -> Path:
+    return config.OUT_DIR / "predict_cache" / split / f"seed{seed}.npz"
+
+
+def _load_pass_cache(path: Path):
+    blob = np.load(path, allow_pickle=False)
+    loaded = (
+        int(blob["n_passes"]),
+        np.array(blob["sum_logit"], dtype=np.float64, copy=True),
+        np.array(blob["sum_prob"], dtype=np.float64, copy=True),
+        np.array(blob["sum_sq"], dtype=np.float64, copy=True),
+        np.array(blob["labels"], copy=True),
+        np.array(blob["ids"].astype(str), copy=True),
+    )
+    blob.close()
+    return loaded
+
+
+def _store_pass_cache(path: Path, n_passes, sum_logit, sum_prob, sum_sq, labels, ids) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(
+        path,
+        n_passes=np.int32(n_passes),
+        sum_logit=sum_logit,
+        sum_prob=sum_prob,
+        sum_sq=sum_sq,
+        labels=np.asarray(labels),
+        ids=np.asarray(ids, dtype=str),
+    )
+
+
 @torch.no_grad()
-def mc_logits(model, loader, device, passes: int) -> tuple[np.ndarray, np.ndarray, list[str]]:
-    """Mean logit over stochastic passes, plus the std of the pass probabilities."""
+def mc_logits(model, loader, device, passes: int, cache: Path | None = None):
+    """Mean logit over stochastic passes, plus the std of the pass probabilities.
+
+    A cache file keeps the running sums. A restart adds the missing passes
+    onto those sums, so finished passes are not repeated.
+    """
     classifier.mc_dropout_on(model)
+    start = 0
     sum_logit = None
     sum_prob = None
     sum_sq = None
     labels = None
     ids = None
-    for _ in range(passes):
+    if cache is not None and cache.exists():
+        start, sum_logit, sum_prob, sum_sq, labels, ids = _load_pass_cache(cache)
+        if start >= passes:
+            print(f"    cached {passes} passes", flush=True)
+        else:
+            print(f"    continuing at pass {start + 1}/{passes}", flush=True)
+    for done in range(start, passes):
         logits, these_labels, these_ids = collect_logits_dropout(model, loader, device)
+        these_ids = np.asarray(these_ids, dtype=str)
         prob = 1 / (1 + np.exp(-logits))
         if sum_logit is None:
             sum_logit = logits.astype(np.float64)
@@ -214,9 +259,14 @@ def mc_logits(model, loader, device, passes: int) -> tuple[np.ndarray, np.ndarra
             labels = these_labels
             ids = these_ids
         else:
-            sum_logit += logits
-            sum_prob += prob
-            sum_sq += prob ** 2
+            if not np.array_equal(these_ids, np.asarray(ids, dtype=str)):
+                raise RuntimeError(f"image order changed for {cache}; delete that cache file")
+            sum_logit = sum_logit + logits
+            sum_prob = sum_prob + prob
+            sum_sq = sum_sq + prob ** 2
+        if cache is not None:
+            _store_pass_cache(cache, done + 1, sum_logit, sum_prob, sum_sq, labels, ids)
+        print(f"    pass {done + 1}/{passes}", flush=True)
     mean_logit = sum_logit / passes
     variance = np.maximum(sum_sq / passes - (sum_prob / passes) ** 2, 0.0)
     return mean_logit, np.sqrt(variance), labels, ids
@@ -234,15 +284,17 @@ def collect_logits_dropout(model, loader, device):
     return np.concatenate(logits), np.concatenate(labels), ids
 
 
-def predict_split(models, df, args, device) -> dict:
+def predict_split(models, df, args, device, split: str) -> dict:
     loader = make_loader(df, False, args.batch_size, args.workers, args.size)
     per_seed = []
     per_std = []
     labels = ids = None
-    print(f"predict {len(df)} images  {len(models)} models  {config.MC_DROPOUT_PASSES} dropout passes", flush=True)
-    for i, model in enumerate(models, start=1):
-        print(f"  model {i}/{len(models)}", flush=True)
-        mean_logit, std, labels, ids = mc_logits(model, loader, device, config.MC_DROPOUT_PASSES)
+    print(f"predict {split}  {len(df)} images  {len(models)} models  {config.MC_DROPOUT_PASSES} dropout passes", flush=True)
+    for i, (seed, model) in enumerate(zip(args.seeds, models), start=1):
+        print(f"  model {i}/{len(models)}  seed {seed}", flush=True)
+        mean_logit, std, labels, ids = mc_logits(
+            model, loader, device, config.MC_DROPOUT_PASSES, cache=_pass_cache(split, seed),
+        )
         per_seed.append(mean_logit)
         per_std.append(std)
     seed_logits = np.stack(per_seed, axis=1)
@@ -279,7 +331,7 @@ def calibrate_and_save(args, device) -> None:
     seeds = args.seeds
     models = [load_seed(seed_path(s), device) for s in seeds]
     val_df = data.load_isic2017("val")
-    val = predict_split(models, val_df, args, device)
+    val = predict_split(models, val_df, args, device, "val")
     temperature = classifier.fit_temperature(val["logit"], val["label"])
     report_val(val["logit"], val["label"], temperature)
 
@@ -287,7 +339,7 @@ def calibrate_and_save(args, device) -> None:
     splits = ["val"]
     for split in ("train", "test"):
         df = data.load_isic2017(split)
-        pred = predict_split(models, df, args, device)
+        pred = predict_split(models, df, args, device, split)
         parts.append(pred)
         splits.append(split)
     # val was predicted first. Stack in train, val, test order for the file.
