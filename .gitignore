@@ -1,5 +1,4 @@
 datasets/
-outputs/
 *.pt
 *.pth
 *.ckpt

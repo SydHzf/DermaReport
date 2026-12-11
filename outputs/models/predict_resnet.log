@@ -1,0 +1,21 @@
+device cpu seeds [42, 43, 44, 45, 46]
+predict 150 images  5 models  20 dropout passes
+  model 1/5
+  model 2/5
+  model 3/5
+  model 4/5
+device cpu seeds [42, 43, 44, 45, 46]
+predict val  150 images  5 models  20 dropout passes
+  model 1/5  seed 42
+    pass 1/20
+    pass 2/20
+    pass 3/20
+    pass 4/20
+    pass 5/20
+    pass 6/20
+    pass 7/20
+    pass 8/20
+    pass 9/20
+    pass 10/20
+    pass 11/20
+    pass 12/20
