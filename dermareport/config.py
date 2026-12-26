@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 
 # ---------------------------------------------------------------- paths
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 # Override with environment variables, e.g. on Kaggle:
 #   DERMA_DATA=/kaggle/working/datasets   DERMA_OUT=/kaggle/working/outputs
 DATA_DIR = Path(os.environ.get("DERMA_DATA", ROOT / "datasets"))

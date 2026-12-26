@@ -1,12 +1,12 @@
 """Train the lesion U-Net on ISIC 2017. Pick the checkpoint by validation Dice.
 
-    python train_unet.py                     # 15 epochs, full train + val
-    python train_unet.py --epochs 1 --limit 8 --no-masks   # laptop smoke test
-    python train_unet.py --predict-only      # write masks from unet_best.pt
+    python -m dermareport.train_unet                     # 15 epochs, full train + val
+    python -m dermareport.train_unet --epochs 1 --limit 8 --no-masks   # laptop smoke test
+    python -m dermareport.train_unet --predict-only      # write masks from unet_best.pt
 
 On Kaggle or Colab, point the folders at the machine and run the same file:
 
-    DERMA_DATA=/kaggle/working/datasets DERMA_OUT=/kaggle/working/outputs python train_unet.py
+    DERMA_DATA=/kaggle/working/datasets DERMA_OUT=/kaggle/working/outputs python -m dermareport.train_unet
 
 Train split fits the weights. Validation Dice decides which epoch to keep.
 The ISIC test split is only written out as masks; its Dice is not printed
@@ -25,10 +25,10 @@ from PIL import Image
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 
-import config
-import data
-import preprocess
-import unet
+from . import config
+from . import data
+from . import preprocess
+from . import unet
 
 
 def seed_everything(seed: int) -> None:

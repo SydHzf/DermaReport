@@ -6,11 +6,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import numpy as np
 
-import preprocess
+from dermareport import preprocess
 
 
 def test_dice_matches_and_misses():
-    import unet
+    from dermareport import unet
 
     lesion = np.zeros((8, 8), dtype=np.uint8)
     lesion[2:6, 2:6] = 1
@@ -21,7 +21,7 @@ def test_dice_matches_and_misses():
 
 
 def test_dark_pixels_find_a_circle():
-    import unet
+    from dermareport import unet
 
     s = 64
     yy, xx = np.ogrid[:s, :s]
@@ -33,7 +33,7 @@ def test_dark_pixels_find_a_circle():
 
 
 def test_mask_roundtrip_keeps_the_lesion():
-    import unet
+    from dermareport import unet
 
     mask = np.zeros((10, 20), dtype=np.uint8)
     mask[2:8, 4:16] = 1
@@ -46,7 +46,7 @@ def test_mask_roundtrip_keeps_the_lesion():
 
 def test_unet_output_matches_input_size():
     import torch
-    import unet
+    from dermareport import unet
 
     model = unet.UNet(base=4)
     model.eval()
@@ -58,7 +58,7 @@ def test_unet_output_matches_input_size():
 
 def test_loss_falls_on_a_blob():
     import torch
-    import unet
+    from dermareport import unet
 
     torch.manual_seed(0)
     s = 32

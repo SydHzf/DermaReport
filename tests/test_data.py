@@ -11,8 +11,8 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
-import config
-import data
+from dermareport import config
+from dermareport import data
 
 
 def _img(path, size=(40, 30)):

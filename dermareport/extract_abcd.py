@@ -1,7 +1,7 @@
 """Run ABCD on ISIC expert masks. Not U-Net, not BCN.
 
-    python extract_abcd.py           # train + val + test
-    python extract_abcd.py val       # smoke test on 150 images
+    python -m dermareport.extract_abcd           # train + val + test
+    python -m dermareport.extract_abcd val       # smoke test on 150 images
 """
 from __future__ import annotations
 
@@ -14,9 +14,9 @@ import pandas as pd
 from PIL import Image
 from tqdm import tqdm
 
-import abcd
-import config
-import data
+from . import abcd
+from . import config
+from . import data
 
 
 def extract_split(split: str) -> pd.DataFrame:

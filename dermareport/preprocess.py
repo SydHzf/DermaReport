@@ -15,7 +15,7 @@ from __future__ import annotations
 import numpy as np
 from PIL import Image
 
-import config
+from . import config
 
 # p=6 is the setting Barata et al. used for dermoscopy colour constancy.
 SHADES_P = 6

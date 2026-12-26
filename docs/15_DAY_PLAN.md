@@ -21,7 +21,7 @@ U-Net + ABCD + 5× ResNet18 + MC Dropout + temperature scaling + Bayesian Networ
 
 **Do:** ISIC download (val first, then train+test); BCN collection 249 subset; run loaders; overlap check; freeze analysis plan.
 
-**Done when:** `python data.py` prints ISIC counts; BCN subset ~2000 with both classes; overlap with ISIC is 0; `tests/test_data.py` passes.
+**Done when:** `python -m dermareport.data` prints ISIC counts; BCN subset ~2000 with both classes; overlap with ISIC is 0; `tests/test_data.py` passes.
 
 **Blocker:** ISIC/BCN download size and network. PH2 is dropped for this run.
 

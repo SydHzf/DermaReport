@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import numpy as np
 
-import config
+from . import config
 
 ACTIONS = ("report", "review", "urgent")
 # On a tie, prefer the action that does not discharge the patient.

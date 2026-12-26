@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import numpy as np
 
-import free_energy
+from dermareport import free_energy
 
 
 def test_matching_opinions_have_zero_kl():

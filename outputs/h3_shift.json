@@ -1,0 +1,7 @@
+{
+  "F_auc_bcn_vs_isic_test": 0.46307,
+  "entropy_auc_bcn_vs_isic_test": 0.48317166666666667,
+  "mean_F_test": 4.915370659075256,
+  "mean_F_bcn": 4.81690873851918,
+  "mean_F_val": 4.842028252561707
+}
