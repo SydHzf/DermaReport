@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
-import config
+from . import config
 
 COLUMNS = ["image_id", "path", "mask_path", "label", "source", "split"]
 
@@ -383,7 +383,7 @@ class DermDataset:
 
 
 if __name__ == "__main__":
-    # Quick check on your real data:  python data.py
+    # Quick check on your real data:  python -m dermareport.data
     for s in ("train", "val", "test"):
         try:
             summarize(load_isic2017(s), f"ISIC {s}")

@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import decide
+from dermareport import decide
 
 
 def _choose(p, free_energy=0.0, lam=0.0):

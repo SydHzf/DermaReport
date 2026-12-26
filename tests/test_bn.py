@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 import pandas as pd
 
-import bn
+from dermareport import bn
 
 
 def _frame(asymmetry, border, colours, rel_size, label, split=None):

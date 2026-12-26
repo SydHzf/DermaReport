@@ -19,7 +19,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-import config
+from . import config
 
 CONTINUOUS = ("asymmetry", "border", "rel_size")
 FEATURES = CONTINUOUS + ("colours",)

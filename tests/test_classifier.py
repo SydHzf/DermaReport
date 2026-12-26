@@ -9,7 +9,7 @@ import torch
 
 
 def test_auc_perfect_and_tied():
-    import classifier
+    from dermareport import classifier
 
     labels = np.array([0, 0, 1, 1])
     assert abs(classifier.roc_auc(labels, np.array([0.1, 0.2, 0.8, 0.9])) - 1.0) < 1e-9
@@ -17,7 +17,7 @@ def test_auc_perfect_and_tied():
 
 
 def test_ece_is_zero_when_confidence_matches_accuracy():
-    import classifier
+    from dermareport import classifier
 
     labels = np.array([0, 0, 1, 1])
     probs = np.array([0.0, 0.0, 1.0, 1.0])
@@ -25,7 +25,7 @@ def test_ece_is_zero_when_confidence_matches_accuracy():
 
 
 def test_temperature_softens_overconfident_logits():
-    import classifier
+    from dermareport import classifier
 
     labels = np.array([0, 0, 0, 1, 1, 1], dtype=np.float32)
     logits = np.array([-8, -8, 8, -8, 8, 8], dtype=np.float32)
@@ -40,7 +40,7 @@ def test_temperature_softens_overconfident_logits():
 
 
 def test_mc_dropout_changes_the_logit():
-    import classifier
+    from dermareport import classifier
 
     torch.manual_seed(0)
     model = classifier.build_resnet(dropout=0.5, pretrained=False)

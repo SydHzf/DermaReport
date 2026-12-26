@@ -6,8 +6,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import numpy as np
 
-import abcd
-import preprocess
+from dermareport import abcd
+from dermareport import preprocess
 
 
 def test_pad_does_not_stretch():

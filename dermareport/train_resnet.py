@@ -1,8 +1,8 @@
 """Train five ResNet18 seeds, then calibrate the ensemble on ISIC validation.
 
-    python train_resnet.py                  # seeds 42..46, 15 epochs
-    python train_resnet.py --seeds 42       # one seed
-    python train_resnet.py --predict-only   # temperature + predictions from saved weights
+    python -m dermareport.train_resnet                  # seeds 42..46, 15 epochs
+    python -m dermareport.train_resnet --seeds 42       # one seed
+    python -m dermareport.train_resnet --predict-only   # temperature + predictions from saved weights
 
 A seed checkpoint stores the best weights and the last finished epoch.
 Running the script again continues at the next epoch, and skips a seed
@@ -16,6 +16,7 @@ restart continues at the next pass instead of repeating finished models.
 from __future__ import annotations
 
 import argparse
+import os
 import random
 from pathlib import Path
 
@@ -26,10 +27,10 @@ import torch.nn.functional as F
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 
-import classifier
-import config
-import data
-import preprocess
+from . import classifier
+from . import config
+from . import data
+from . import preprocess
 
 
 def seed_everything(seed: int) -> None:
@@ -335,22 +336,17 @@ def calibrate_and_save(args, device) -> None:
     temperature = classifier.fit_temperature(val["logit"], val["label"])
     report_val(val["logit"], val["label"], temperature)
 
-    parts = [val]
-    splits = ["val"]
-    for split in ("train", "test"):
-        df = data.load_isic2017(split)
-        pred = predict_split(models, df, args, device, split)
-        parts.append(pred)
-        splits.append(split)
-    # val was predicted first. Stack in train, val, test order for the file.
-    by_split = {"val": val}
-    for split, pred in zip(splits, parts):
-        by_split[split] = pred
-    ordered = []
-    split_names = []
-    for split in ("train", "val", "test"):
-        ordered.append(by_split[split])
-        split_names.append(np.full(len(by_split[split]["label"]), split))
+    # Test is the split H1 needs. The training images are not used to fit
+    # temperature or the referral threshold, and scoring them is most of the
+    # remaining time, so they are left out of this file.
+    print("train split not scored", flush=True)
+    test_df = data.load_isic2017("test")
+    test = predict_split(models, test_df, args, device, "test")
+    ordered = [val, test]
+    split_names = [
+        np.full(len(val["label"]), "val"),
+        np.full(len(test["label"]), "test"),
+    ]
     out = config.OUT_DIR / "predictions_isic.npz"
     out.parent.mkdir(parents=True, exist_ok=True)
     np.savez(
@@ -385,6 +381,10 @@ def parse_args(argv=None):
 def main(argv=None) -> None:
     args = parse_args(argv)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if device.type == "cpu":
+        threads = os.cpu_count() or 1
+        torch.set_num_threads(threads)
+        print(f"cpu threads {threads}", flush=True)
     print("device", device, "seeds", args.seeds)
     if not args.predict_only:
         train_df = data.load_isic2017("train")

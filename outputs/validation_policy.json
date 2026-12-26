@@ -1,0 +1,55 @@
+{
+  "temperature": 1.4472403526306152,
+  "f_ref_percentile": 90,
+  "f_ref": 5.696133806541429,
+  "f_val_mean": 4.842028252561707,
+  "referral_definition": "action == review",
+  "missed_melanoma": "label == melanoma and action == report",
+  "policies": [
+    {
+      "target_review_rate": 0.1,
+      "lambda": 0.0,
+      "val_review_rate": 0.38,
+      "confidence_threshold": 0.5880450214020324,
+      "val_confidence_review_rate": 0.1
+    },
+    {
+      "target_review_rate": 0.2,
+      "lambda": 0.0,
+      "val_review_rate": 0.38,
+      "confidence_threshold": 0.6291290947129914,
+      "val_confidence_review_rate": 0.2
+    },
+    {
+      "target_review_rate": 0.3,
+      "lambda": 0.0,
+      "val_review_rate": 0.38,
+      "confidence_threshold": 0.6836009574047425,
+      "val_confidence_review_rate": 0.3
+    }
+  ],
+  "lambda_note": "At \u03bb = 0 the validation review rate is already 38%. Raising \u03bb only moves urgent cases into review, so the 10% and 20% targets are not reachable. The locked costs are unchanged. Every target therefore keeps \u03bb = 0.",
+  "actions_at_lambda_0": {
+    "val": {
+      "n": 150,
+      "melanoma": 30,
+      "report": 0,
+      "review": 57,
+      "urgent": 93
+    },
+    "test": {
+      "n": 600,
+      "melanoma": 117,
+      "report": 0,
+      "review": 137,
+      "urgent": 463
+    },
+    "external": {
+      "n": 2000,
+      "melanoma": 1000,
+      "report": 0,
+      "review": 167,
+      "urgent": 1833
+    }
+  }
+}

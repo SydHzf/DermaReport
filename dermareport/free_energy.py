@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import numpy as np
 
-import config
+from . import config
 
 
 def bernoulli_kl(p_img, p_feat, eps: float = 1e-6):

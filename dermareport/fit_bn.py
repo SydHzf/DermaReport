@@ -1,6 +1,6 @@
 """Fit Opinion 2 on ISIC train expert ABCD features and score validation.
 
-    python fit_bn.py
+    python -m dermareport.fit_bn
 
 The test split is not read into the metrics. Temperature, λ, and the
 free-energy reference wait until the image opinions exist.
@@ -10,9 +10,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-import bn
-import config
-import decide
+from . import bn
+from . import config
+from . import decide
 
 
 def ranking_auc(labels, scores) -> float:

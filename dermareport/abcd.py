@@ -16,7 +16,7 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
-from preprocess import shades_of_gray
+from .preprocess import SHADES_P, shades_of_gray
 
 COLOR_FRAC = 0.05
 # Named RGB prototypes (uint8). Converted to Lab so "near" means perceptual.
@@ -105,19 +105,45 @@ def asymmetry(mask: np.ndarray) -> float:
     return float(union - inter) / float(union)
 
 
+def _lesion_rgb_corrected(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Same Shades-of-Gray correction as the full image, on lesion pixels only.
+
+    The illuminant still comes from the whole photo. Lab is a per-pixel
+    conversion, so the colour counts match the full-image path.
+    """
+    scale = 255.0 if rgb.max() > 1.5 else 1.0
+    eps = 1e-8
+    illuminant = np.empty(3, dtype=np.float64)
+    for channel in range(3):
+        values = rgb[..., channel].astype(np.float64) / scale
+        np.clip(values, 0.0, 1.0, out=values)
+        illuminant[channel] = np.mean(values ** SHADES_P) ** (1.0 / SHADES_P)
+    illuminant = np.maximum(illuminant, eps)
+    illuminant = illuminant / (illuminant.mean() + eps)
+    pixels = rgb[mask > 0].astype(np.float64) / scale
+    np.clip(pixels, 0.0, 1.0, out=pixels)
+    pixels = np.clip(pixels / illuminant, 0.0, 1.0)
+    return (pixels * 255.0).round().astype(np.uint8)
+
+
 def colour_count(rgb: np.ndarray, mask: np.ndarray, min_frac: float = COLOR_FRAC) -> int:
     """How many of the 6 prototypes cover at least `min_frac` of the lesion."""
     m = mask > 0
     if m.sum() < 10:
         return 0
-    img = shades_of_gray(rgb)
-    lab = cv2.cvtColor(img, cv2.COLOR_RGB2LAB).astype(np.float64)
-    pix = lab[m]
+    pixels = _lesion_rgb_corrected(rgb, mask).reshape(1, -1, 3)
+    lab = cv2.cvtColor(pixels, cv2.COLOR_RGB2LAB).reshape(-1, 3).astype(np.float64)
     proto = _lab_prototypes()
-    # (N, 1, 3) - (1, 6, 3) → (N, 6)
-    d = np.linalg.norm(pix[:, None, :] - proto[None, :, :], axis=2)
-    nearest = d.argmin(axis=1)
-    fracs = np.bincount(nearest, minlength=len(proto)) / pix.shape[0]
+    # Squared distance has the same nearest prototype as the Euclidean one.
+    # Blocks keep a 30-megapixel lesion from building one giant distance table.
+    counts = np.zeros(len(proto), dtype=np.int64)
+    proto_ss = np.sum(proto * proto, axis=1)
+    step = 250_000
+    for start in range(0, lab.shape[0], step):
+        pix = lab[start:start + step]
+        squared = np.sum(pix * pix, axis=1, keepdims=True) + proto_ss - 2.0 * (pix @ proto.T)
+        counts += np.bincount(np.argmin(squared, axis=1), minlength=len(proto))
+    fracs = counts / lab.shape[0]
     return int((fracs >= min_frac).sum())
 
 
