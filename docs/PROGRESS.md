@@ -1,33 +1,27 @@
-# Progress tracker
+# Progress
 
-Last updated: 2026-11-15 (external set frozen as BCN20000)
+The pipeline in this repository has been run on the locked protocol.
 
-| Day | Focus | Status |
-|---|---|---|
-| 1 | Repo, analysis plan, data tests, start ISIC val | in progress |
-| 2 | Finish ISIC train/test + BCN subset + overlap | in progress |
-| 3 | Preprocess + ABCD on expert masks | not started |
-| 4–5 | U-Net | not started |
-| 6–7 | ResNet ensemble, MC Dropout, temperature | not started |
-| 8 | Bayesian Network | not started |
-| 9 | Free energy \(F\) | not started |
-| 10 | \(G(\pi)\) | not started |
-| 11–12 | H1–H4 evaluation | not started |
-| 13–14 | Gradio | not started |
-| 15 | Report + defence | not started |
+| Stage | Status |
+|---|---|
+| ISIC 2017 download and BCN20000 subset | done |
+| Overlap check | done |
+| ABCD on expert ISIC outlines | done |
+| U-Net training | done |
+| Five ResNet18 seeds, Monte Carlo dropout, temperature | done |
+| Naive Bayes opinion | done |
+| Free-energy-inspired score and cost rule | done |
+| H1–H4 tables | done |
+| Local Gradio demo | done |
+| IEEE paper | done |
 
 ## Hypotheses
 
-| ID | Claim | Evidence |
+| ID | Claim | Result in `outputs/h1_h4.csv` and `outputs/h3_shift.json` |
 |---|---|---|
-| H1 | Referring uncertain ISIC cases reduces missed melanomas | not yet tested |
-| H2 | External site: more overconfidence, weaker uncertainty benefit | not yet tested |
-| H3 | \(F\) rises on BCN vs ISIC and beats plain confidence for shift | not yet tested |
-| H4 | At equal workload, \(G(\pi)\) misses fewer melanomas than confidence threshold | not yet tested |
+| H1 | Referring uncertain ISIC cases reduces missed melanomas | Supported for the confidence rule |
+| H2 | External site shows more overconfidence and a weaker uncertainty benefit | Not supported on ECE. The confidence rule does miss more melanomas on BCN20000 |
+| H3 | \(F\) rises on BCN and detects the site shift better than entropy | Not supported |
+| H4 | At equal workload, the cost rule misses fewer melanomas than the confidence rule | Could not be run. At the locked costs the rule never issues a written report |
 
-## Blockers
-
-- BCN: download collection 249 subset via `download_bcn20000()`; no expert masks (ABCD on U-Net masks at test time).
-- GPU: Kaggle or Colab from Day 4. Not needed for data download.
-
-## Do not tick a component unless it actually runs on real data.
+The external set is BCN20000. PH2 was not used.

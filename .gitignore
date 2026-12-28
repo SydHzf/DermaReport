@@ -1,8 +1,30 @@
+# Local photographs and archives. Do not upload BCN20000 images.
 datasets/
-outputs/masks_unet/
+archives/
+*.zip
+*.rar
+PH2Dataset/
+PH2_dataset.xlsx
+
+# Trained weights stay on the machine that ran training.
 *.pt
 *.pth
 *.ckpt
+outputs/unet_best.pt
+
+# Generated masks, inference cache, and runtime logs.
+outputs/masks_unet/
+outputs/predict_cache/
+outputs/gradio.log
+
+# Working notes and rewrite worksheets, not part of the submission.
+paper/dermareport_sentence_review.doc
+paper/dermareport_sentence_review.docx
+paper/MISSING_INFORMATION.md
+paper/RUBRIC_ALIGNMENT.md
+notebooks/
+
+# Python and editor files
 __pycache__/
 .venv/
 .pytest_cache/
@@ -10,7 +32,5 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 .env
-*.zip
-*.rar
-PH2Dataset/
-PH2_dataset.xlsx
+.idea/
+.vscode/
