@@ -32,14 +32,15 @@ The local demo is a Gradio page. It shows the outline, the four measurements, bo
 
 Run every command from the repository root.
 
+This private handoff includes the trained weights in `outputs/models/`, the saved tables, the ISIC U-Net masks, and the ISIC inference cache.
+
 These stay off GitHub:
 
 - `datasets/` — ISIC 2017 and BCN20000 photographs
-- `outputs/models/*.pt` — trained U-Net and ResNet weights
-- `outputs/masks_unet/` and `outputs/predict_cache/` — generated masks and inference cache
+- `outputs/masks_unet/bcn/` — masks made from BCN photographs
 - `archives/` — local zip snapshots
 
-Download the photographs with the commands below. Place the trained weights in `outputs/models/` before running the demo.
+Download the photographs with the commands below. The demo runs from the saved weights. Full retraining or rescoring also needs the photographs.
 
 ## Setup
 
@@ -114,7 +115,7 @@ pytest tests
 
 ## Demo
 
-The demo needs the saved U-Net, the five ResNet checkpoints, `outputs/bn_model.json`, and `outputs/validation_policy.json`.
+The demo needs `outputs/models/unet_best.pt`, the five ResNet checkpoints, `outputs/bn_model.json`, and `outputs/validation_policy.json`. Those files are part of this private repository.
 
 ```bash
 python -m dermareport.app
