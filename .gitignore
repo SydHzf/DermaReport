@@ -1,4 +1,4 @@
-# Local photographs and archives. Do not upload BCN20000 images.
+# Photographs stay local. ISIC 2017 is large, and BCN20000 must not be uploaded.
 datasets/
 archives/
 *.zip
@@ -6,18 +6,18 @@ archives/
 PH2Dataset/
 PH2_dataset.xlsx
 
-# Trained weights stay on the machine that ran training.
-*.pt
+# Keep the trained demo weights. Ignore other checkpoint copies.
 *.pth
 *.ckpt
 outputs/unet_best.pt
 
-# Generated masks, inference cache, and runtime logs.
-outputs/masks_unet/
-outputs/predict_cache/
+# BCN masks are derived from BCN photographs. Do not upload them.
+outputs/masks_unet/bcn/
+
+# Runtime logs.
 outputs/gradio.log
 
-# Working notes and rewrite worksheets, not part of the submission.
+# Working notes and rewrite worksheets, not part of the handoff.
 paper/dermareport_sentence_review.doc
 paper/dermareport_sentence_review.docx
 paper/MISSING_INFORMATION.md
