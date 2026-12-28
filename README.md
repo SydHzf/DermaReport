@@ -27,13 +27,19 @@ The local demo is a Gradio page. It shows the outline, the four measurements, bo
 | `dermareport/` | Package: data, models, measurements, decision rule, training, evaluation, and the demo |
 | `tests/` | Checks that do not need the real photographs |
 | `docs/` | Data notes, locked analysis plan, GPU handoff, and the run log |
-| `datasets/` | ISIC 2017 and the frozen BCN20000 subset. Not for upload |
-| `outputs/` | Checkpoints, predictions, masks, feature tables, and hypothesis results |
-| `paper/` | IEEE-format paper and figures |
-| `archives/` | Zip snapshots of the dataset and the GPU handoff |
-| `notebooks/` | Scratch notebook |
+| `outputs/` | Predictions, feature tables, the Bayes model, and the hypothesis results |
+| `paper/` | IEEE-format paper, figures, and the compiled PDF |
 
 Run every command from the repository root.
+
+These stay off GitHub:
+
+- `datasets/` — ISIC 2017 and BCN20000 photographs
+- `outputs/models/*.pt` — trained U-Net and ResNet weights
+- `outputs/masks_unet/` and `outputs/predict_cache/` — generated masks and inference cache
+- `archives/` — local zip snapshots
+
+Download the photographs with the commands below. Place the trained weights in `outputs/models/` before running the demo.
 
 ## Setup
 
@@ -114,7 +120,7 @@ The demo needs the saved U-Net, the five ResNet checkpoints, `outputs/bn_model.j
 python -m dermareport.app
 ```
 
-The page states that the output is a research result, not a diagnosis.
+The page is a laptop research screen. It shows the U-Net outline, both opinions, the four ABCD measurements, the self-check against the validation reference, and the cost-rule action. The page states that the output is a research result, not a diagnosis.
 
 ## Saved results
 
