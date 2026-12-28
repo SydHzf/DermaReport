@@ -121,7 +121,7 @@ The demo needs `outputs/models/unet_best.pt`, the five ResNet checkpoints, `outp
 python -m dermareport.app
 ```
 
-The page is a laptop research screen. It shows the U-Net outline, both opinions, the four ABCD measurements, the self-check against the validation reference, and the cost-rule action. The page states that the output is a research result, not a diagnosis.
+The page is a laptop research screen. It draws the U-Net outline over the photo, then shows a three-page report: what to do (whether to contact a doctor, why, and the next steps), measurements (the four ABCD values against the training images), and details (both opinions, action costs, and the self-check). **Print or save as PDF** prints all three pages. The layout lives in `dermareport/ui.py`. The page states that the output is a research result, not a diagnosis.
 
 ## Saved results
 
