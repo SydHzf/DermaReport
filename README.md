@@ -4,7 +4,7 @@ DermaReport is a research screen for dermoscopic photographs. It outlines the le
 
 **Research use only. This is not a medical diagnosis and must not be used to decide care.**
 
-The course paper is in [`paper/dermareport.pdf`](paper/dermareport.pdf).
+A low score is not an all-clear. The three actions are routing advice from the locked cost rule. They are not diagnoses.
 
 ## What the system does
 
@@ -26,21 +26,23 @@ The local demo is a Gradio page. It shows the outline, the four measurements, bo
 |---|---|
 | `dermareport/` | Package: data, models, measurements, decision rule, training, evaluation, and the demo |
 | `tests/` | Checks that do not need the real photographs |
-| `docs/` | Data notes, locked analysis plan, GPU handoff, and the run log |
 | `outputs/` | Predictions, feature tables, the Bayes model, and the hypothesis results |
-| `paper/` | IEEE-format paper, figures, and the compiled PDF |
+| `README.md` | Setup, data, pipeline, demo, and saved results |
 
 Run every command from the repository root.
-
-This private handoff includes the trained weights in `outputs/models/`, the saved tables, the ISIC U-Net masks, and the ISIC inference cache.
 
 These stay off GitHub:
 
 - `datasets/` — ISIC 2017 and BCN20000 photographs
-- `outputs/masks_unet/bcn/` — masks made from BCN photographs
 - `archives/` — local zip snapshots
+- `paper/` — course paper and figures
+- `docs/` — working notes
+- `outputs/models/*.pt` — trained U-Net and ResNet weights
+- `outputs/masks_unet/` — predicted lesion masks
+- `outputs/predict_cache/` — inference cache
+- `notebooks/` — scratch notebooks
 
-Download the photographs with the commands below. The demo runs from the saved weights. Full retraining or rescoring also needs the photographs.
+Download the photographs with the commands below. Train the models, or place the saved weights in `outputs/models/`, before running the demo.
 
 ## Setup
 
@@ -61,9 +63,7 @@ export DERMA_OUT=/path/to/outputs
 
 ## Data
 
-Follow [`docs/DATA.md`](docs/DATA.md).
-
-- **ISIC 2017** is the training and same-site test set: 2,000 train, 150 validation, 600 test images, with expert outlines.
+- **ISIC 2017** is the training and same-site test set: 2,000 train, 150 validation, 600 test images, with expert outlines. Direct zips: `https://isic-archive.s3.amazonaws.com/challenges/2017/`
 - **BCN20000** is the frozen external set: ISIC Archive collection 249, subset of 2,000 images, seed 42, 1,000 melanoma and 1,000 non-melanoma. It has no expert outlines.
 - **PH2** was the planned alternative and was not used. The registration form was unavailable before any external score was inspected.
 
@@ -74,11 +74,16 @@ python -c "from dermareport import data; data.download_bcn20000()"
 python -c "from dermareport import data; data.check_no_overlap(data.load_isic2017('train'), data.load_bcn20000())"
 ```
 
-Do not commit or upload BCN20000 images. Do not change the external set after looking at BCN scores.
+Expected ISIC layout under `datasets/isic2017/`:
+
+- `ISIC-2017_Training_Data/`, `..._Part1_GroundTruth/`, `..._Part3_GroundTruth.csv`
+- same pattern for Validation and Test_v2
+
+BCN download writes `datasets/bcn20000/metadata.csv`, `subset.csv`, and `images/*.jpg`. Do not commit or upload BCN20000 images. Do not change the external set after looking at BCN scores.
 
 ## Pipeline
 
-The analysis settings are locked in [`docs/ANALYSIS_PLAN.md`](docs/ANALYSIS_PLAN.md) and `dermareport/config.py`. Thresholds, temperature, the \(F\) reference, and \(\lambda\) are chosen on ISIC validation only. The ISIC test split and the BCN subset are scored once.
+Thresholds, temperature, the \(F\) reference, and \(\lambda\) are chosen on ISIC validation only. The ISIC test split and the BCN subset are scored once. Locked settings also live in `dermareport/config.py`.
 
 ```bash
 python -m dermareport.extract_abcd
@@ -115,13 +120,15 @@ pytest tests
 
 ## Demo
 
-The demo needs `outputs/models/unet_best.pt`, the five ResNet checkpoints, `outputs/bn_model.json`, and `outputs/validation_policy.json`. Those files are part of this private repository.
+The demo needs `outputs/models/unet_best.pt`, the five ResNet checkpoints, `outputs/bn_model.json`, and `outputs/validation_policy.json`. The weight files stay local.
 
 ```bash
 python -m dermareport.app
 ```
 
 The page is a laptop research screen. It draws the U-Net outline over the photo, then shows a three-page report: what to do (whether to contact a doctor, why, and the next steps), measurements (the four ABCD values against the training images), and details (both opinions, action costs, and the self-check). **Print or save as PDF** prints all three pages. The layout lives in `dermareport/ui.py`. The page states that the output is a research result, not a diagnosis.
+
+With the locked costs and \(\lambda = 0\), the average melanoma score maps to bands of about below 1% report, 1–20% review, and 20% and up urgent. Nobody is discharged by a low score.
 
 ## Saved results
 
@@ -132,13 +139,6 @@ The locked tables are already in `outputs/`:
 - `h3_shift.json` — whether \(F\) separates BCN images from ISIC test images
 
 Do not retune costs, thresholds, or \(\lambda\) after reading the test or BCN rows.
-
-## Paper
-
-- Source: [`paper/dermareport.tex`](paper/dermareport.tex)
-- PDF: [`paper/dermareport.pdf`](paper/dermareport.pdf)
-
-The paper reports the implemented system, including the hypotheses that were not supported.
 
 ## Team
 

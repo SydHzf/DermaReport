@@ -247,8 +247,13 @@ def main() -> None:
     theme = gr.themes.Base(
         primary_hue="cyan",
         neutral_hue="slate",
-        font=["Segoe UI Variable Text", "Segoe UI", "Helvetica Neue", "sans-serif"],
-        font_mono=["Consolas", "monospace"],
+        font=[
+            gr.themes.Font("Segoe UI Variable Text"),
+            gr.themes.Font("Segoe UI"),
+            gr.themes.Font("Helvetica Neue"),
+            gr.themes.Font("sans-serif"),
+        ],
+        font_mono=[gr.themes.Font("Consolas"), gr.themes.Font("monospace")],
     )
     with gr.Blocks(title="DermaReport") as demo:
         gr.HTML(

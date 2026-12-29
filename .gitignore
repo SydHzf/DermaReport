@@ -6,22 +6,22 @@ archives/
 PH2Dataset/
 PH2_dataset.xlsx
 
-# Keep the trained demo weights. Ignore other checkpoint copies.
+# Trained weights and checkpoint copies stay local.
+*.pt
 *.pth
 *.ckpt
 outputs/unet_best.pt
 
-# BCN masks are derived from BCN photographs. Do not upload them.
-outputs/masks_unet/bcn/
+# Predicted masks and the inference cache are regenerated from the weights.
+outputs/masks_unet/
+outputs/predict_cache/
 
 # Runtime logs.
 outputs/gradio.log
 
-# Working notes and rewrite worksheets, not part of the handoff.
-paper/dermareport_sentence_review.doc
-paper/dermareport_sentence_review.docx
-paper/MISSING_INFORMATION.md
-paper/RUBRIC_ALIGNMENT.md
+# The README is the repository document. Keep the paper, notes, and notebooks local.
+paper/
+docs/
 notebooks/
 
 # Python and editor files
